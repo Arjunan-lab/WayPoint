@@ -2,6 +2,8 @@
 
 A weather-aware road trip planner for truck drivers. Compare routes, see the forecast at each checkpoint's arrival time, then test how a delay or a heavier load changes the choice.
 
+[Open WAYPOINT](https://waypoint-arjunan.onrender.com/) · No account required. The free Render instance may take about a minute to wake up.
+
 ## Run on Windows
 
 Open **Start WAYPOINT.cmd**. Keep the console open during the session. The script starts a server on this machine and opens your browser. Press Ctrl+C in that window to stop it.
@@ -34,14 +36,16 @@ This is a planning prototype. Verify weather alerts, road closures, vehicle rest
 - The default [OSRM road profile](https://project-osrm.org/docs/v5.24.0/api/#route-service) supplies general road geometry and driving durations. It does not account for truck limits, driver breaks or time-dependent traffic. The service can return fewer alternatives than requested. WAYPOINT then tries up to four offset intermediate points through the same routing service. It filters near-duplicates and detours over 1.6 times the first distance. A route through an intermediate point may use local roads. The UI reports if fewer than three alternatives survive.
 - Set `HERE_API_KEY` in the server environment before starting to use [HERE geocoding and truck routing](https://docs.here.com/routing/docs/routing-v8-truck-routing) with departure time and a general truck profile. Critical routing notices are excluded. Cargo weight is not gross vehicle weight. Axle weights, full vehicle mass, dimensions and hazardous cargo are not supplied. The key stays on the server.
 - Live weather and default city search use [Open-Meteo](https://open-meteo.com/en/docs) and [GeoNames](https://www.geonames.org/). Map data comes from [OpenFreeMap](https://openfreemap.org/), OpenMapTiles and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Search queries and route coordinates go to the selected providers. Weather requests send coordinates without cargo weight. Saved trip inputs are local to the browser.
-- Live departure is limited to the next 72 hours. The seven-day hourly request leaves room for the forecast slider and delay scenarios. The planner accepts endpoints 1 to 2,350 approximate straight-line miles apart, trips up to 48 driving hours and at most 650 total checkpoints. Long hauls need separate legs. ETAs and comparison times use the selected trip zone throughout, including across state lines.
+- Live departure is limited to the next 72 hours. The planner accepts endpoints 1 to 2,350 approximate straight-line miles apart, trips up to 48 driving hours and at most 650 total checkpoints. Long hauls need separate legs. ETAs and comparison times use the selected trip zone throughout, including across state lines.
 - The sample uses three OSRM road geometries in `backend/routing/sample.json`. The simulated weather in `weather.storm` repeats every 24 hours for demonstrations. The initial response is precomputed in `frontend/public/demo.json`. Rebuild it after policy, weather or sample changes with `python backend/export_demo.py` before building the frontend. The demo does not replace live data when a provider fails.
 
 ## Decision method
 
 The API normalizes each path into longitude, latitude, cumulative road miles and elapsed seconds. OSRM annotations or HERE spans supply distance and duration. A compact path retains significant turns and time changes. The generator interpolates both location and driving time every 10, 25 or 50 miles, always including the origin and destination. Each point owns the interval halfway to its neighbors. Endpoints have half-intervals and the last partial segment keeps its true length.
 
-Live forecasts are deduplicated to four decimal places, fetched in batches of 40 with up to three concurrent requests, and cached per start hour for 15 minutes. A separate 60-point regional grid covers the live map. Wind uses linear interpolation of hourly 10 m speeds. Rain plus showers and snow depth use the hourly accumulation ending at or just after the ETA. A missing interval stays unknown. Grid interpolation is only for visualization. Route decisions use checkpoint observations.
+Live forecasts are deduplicated to four decimal places, fetched in batches of up to 40 locations and cached for 15 minutes. A separate 60-point regional grid covers the live map. Wind uses linear interpolation of hourly 10 m speeds. Rain plus showers and snow depth use the hourly accumulation ending at or just after the ETA. A missing interval stays unknown. Grid interpolation is only for visualization. Route decisions use checkpoint observations.
+
+On Render with the public Open-Meteo endpoint, the web app sets `client_weather` on live plans. Django returns the ordered forecast queries for 53 hours starting at the departure hour. The browser requests those forecasts directly from Open-Meteo, caches them in the tab and sends the hourly rows back to `/api/plan` with the trip. Django checks the requested locations, timestamps and values before scoring. These readings are specific to that request and never enter the shared cache. Local installations, custom providers and clients that omit `client_weather` use server-side forecasts. Public APIs can rate-limit requests, particularly from shared hosting.
 
 | Level | Wind, mph | Rain, in/h | Snow, in/h |
 |---|---|---|---|

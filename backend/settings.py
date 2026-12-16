@@ -26,7 +26,7 @@ WHITENOISE_ROOT = DIST if DIST.is_dir() else None
 WHITENOISE_MAX_AGE = 3600
 USE_TZ = True
 TIME_ZONE = "UTC"
-DATA_UPLOAD_MAX_MEMORY_SIZE = 100_000
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2_000_000  # Up to 710 locations × 53 hourly readings
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "UNAUTHENTICATED_USER": None,
@@ -43,5 +43,7 @@ CACHES = {
 }
 HERE_API_KEY = os.getenv("HERE_API_KEY", "")
 OSRM_URL = os.getenv("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
-WEATHER_URL = os.getenv("WEATHER_URL", "https://api.open-meteo.com/v1/forecast")
+PUBLIC_WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+WEATHER_URL = os.getenv("WEATHER_URL", PUBLIC_WEATHER_URL)
+BROWSER_WEATHER = bool(render_host) and WEATHER_URL == PUBLIC_WEATHER_URL
 GEO_URL = os.getenv("GEO_URL", "https://geocoding-api.open-meteo.com/v1/search")

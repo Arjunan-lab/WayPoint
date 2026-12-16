@@ -33,8 +33,14 @@ class Journey(serializers.Serializer):
     load = serializers.IntegerField(min_value=0, max_value=250000)
     interval = serializers.ChoiceField(choices=(10, 25, 50))
     refresh = serializers.BooleanField(default=False)
+    client_weather = serializers.BooleanField(default=False)
+    forecast = serializers.DictField(required=False)
 
     def validate(self, data):
+        if "forecast" in data and (
+            data["demo"] or not data["client_weather"] or not settings.BROWSER_WEATHER
+        ):
+            raise serializers.ValidationError("Unexpected forecast data.")
         if data["demo"]:
             return data
         if not all(k in data for k in ("origin", "destination")):
@@ -71,6 +77,11 @@ class Search(APIView):
 
 class Plan(APIView):
     def post(self, request):
+        if (
+            int(request.META.get("CONTENT_LENGTH") or 0)
+            > settings.DATA_UPLOAD_MAX_MEMORY_SIZE
+        ):
+            return Response({"detail": "Trip request is too large."}, status=413)
         form = Journey(data=request.data)
         form.is_valid(raise_exception=True)
         self.throttle_scope = "demo" if form.validated_data["demo"] else "live"

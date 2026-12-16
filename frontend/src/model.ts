@@ -1,3 +1,5 @@
+import { forecast } from "./forecast";
+
 export type Place = { name: string; x: number; y: number; tz?: string };
 export type Trip = {
   demo: boolean;
@@ -221,14 +223,20 @@ export async function getPlan(
 ): Promise<Snapshot> {
   const cached =
     trip.demo && trip.interval === 25 && trip.departure === trip.reference;
-  const plan = cached
+  const submit = <T>(extra: object) =>
+    request<T>("/api/plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...trip, client_weather: !trip.demo, ...extra }),
+      signal,
+    });
+  let plan = cached
     ? await request<Plan>("/demo.json", { signal })
-    : await request<Plan>("/api/plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...trip, refresh }),
-        signal,
-      });
+    : await submit<Plan | { weather_request: string[] }>({ refresh });
+  if ("weather_request" in plan) {
+    const data = await forecast(plan.weather_request, refresh, signal);
+    plan = await submit<Plan>({ refresh: false, forecast: data });
+  }
   if (cached) {
     plan.departure = Date.parse(trip.departure) / 1000;
     plan.generated = Date.now() / 1000;

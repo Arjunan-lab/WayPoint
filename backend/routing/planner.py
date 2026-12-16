@@ -1,9 +1,19 @@
 import time
 
+from django.conf import settings
+
 from .geometry import checkpoints
 from .providers import ServiceError, demo_routes, live_routes
 from .risk import BANDS, OFFSETS, assess, band, decision
-from .weather import corridor, forecasts, interpolate, location, storm
+from .weather import (
+    browser_forecasts,
+    browser_queries,
+    corridor,
+    forecasts,
+    interpolate,
+    location,
+    storm,
+)
 
 
 def plan(query):
@@ -41,7 +51,13 @@ def plan(query):
         samples = [location(p["x"], p["y"]) for r in routes for p in r["points"]]
         if len(samples) > 650:
             raise ServiceError("Too many locations. Choose wider checkpoint spacing.")
-        series = forecasts(samples + coords, start)
+        if query.get("client_weather") and settings.BROWSER_WEATHER:
+            ordered = sorted(set(samples + coords))
+            if "forecast" not in query:
+                return {"weather_request": browser_queries(ordered, start)}
+            series = browser_forecasts(ordered, start, query["forecast"])
+        else:
+            series = forecasts(samples + coords, start)
 
         def read(p, h):
             return interpolate(series.get(p), h + (departure - start) / 3600)

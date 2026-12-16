@@ -1,10 +1,13 @@
-"""Batched hour series, keyed by location and UTC hour. No weather on the client network."""
+"""Batched forecast series, keyed by location and UTC hour."""
 
 import math
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.cache import cache
+from rest_framework.exceptions import ValidationError
 
 from .providers import ServiceError, get_json
 
@@ -44,8 +47,8 @@ def storm(x, y, h):
     return round(wind, 2), round(rain, 4), round(snow, 4)
 
 
-def fetch_batch(coords, start, hours):
-    params = {
+def batch_params(coords):
+    return {
         "latitude": ",".join(str(y) for x, y in coords),
         "longitude": ",".join(str(x) for x, y in coords),
         "hourly": "wind_speed_10m,rain,showers,snowfall",
@@ -53,26 +56,83 @@ def fetch_batch(coords, start, hours):
         "precipitation_unit": "inch",
         "timezone": "GMT",
         "timeformat": "unixtime",
-        "forecast_days": 7,
     }
+
+
+def fetch_batch(coords, start, hours):
+    params = dict(batch_params(coords), forecast_days=7)
     data = get_json(settings.WEATHER_URL, params, "Open-Meteo", timeout=25)
     rows = data if isinstance(data, list) else [data]
     if len(rows) != len(coords):
         raise ServiceError("Weather coverage was incomplete. Please retry.")
+    return parse_hours(coords, [row.get("hourly", {}) for row in rows], start, hours)
+
+
+FIELDS = ("time", "wind_speed_10m", "rain", "showers", "snowfall")
+
+
+def parse_hours(coords, rows, start, hours):
     result = {}
-    for coord, row in zip(coords, rows, strict=True):
-        h = row.get("hourly", {})
+    for coord, h in zip(coords, rows, strict=True):
         readings = {}
         for timestamp, wind, rain, showers, snow in zip(
-            *(
-                h.get(k, [])
-                for k in ("time", "wind_speed_10m", "rain", "showers", "snowfall")
-            ),
+            *(h.get(k, []) for k in FIELDS),
             strict=False,
         ):
             if None not in (wind, rain, showers, snow):
                 readings[timestamp] = (wind, round(rain + showers, 6), snow)
         result[coord] = [readings.get(start + i * 3600) for i in range(hours)]
+    return result
+
+
+def browser_queries(coords, start, hours=53):
+    """Request just the scoring window. Never expose a configured provider or key."""
+
+    def hour(t):
+        return datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:00")
+
+    return [
+        urlencode(
+            dict(
+                batch_params(coords[i : i + 40]),
+                start_hour=hour(start),
+                end_hour=hour(start + (hours - 1) * 3600),
+            )
+        )
+        for i in range(0, len(coords), 40)
+    ]
+
+
+def browser_forecasts(coords, start, data, hours=53):
+    # Recompute the ordered coordinates and time window. These readings are private
+    # to this calculation and must never populate the shared provider cache.
+    if data.get("queries") != browser_queries(coords, start, hours):
+        raise ValidationError(
+            {"detail": "The route or departure changed. Replan this trip."}
+        )
+    rows = data.get("rows")
+    timestamps = [start + i * 3600 for i in range(hours)]
+    invalid = {"detail": "Incomplete forecast. Please refresh the trip."}
+    if not isinstance(rows, list) or len(rows) != len(coords):
+        raise ValidationError(invalid)
+    for row in rows:
+        if not isinstance(row, dict) or row.get("time") != timestamps:
+            raise ValidationError(invalid)
+        for field in FIELDS[1:]:
+            values = row.get(field)
+            if (
+                not isinstance(values, list)
+                or len(values) != hours
+                or any(
+                    v is not None
+                    and (type(v) not in (int, float) or not 0 <= v <= 10000)
+                    for v in values
+                )
+            ):
+                raise ValidationError(invalid)
+    result = parse_hours(coords, rows, start, hours)
+    if not any(any(s) for s in result.values()):
+        raise ServiceError("No hourly forecast covers this departure.")
     return result
 
 
