@@ -1,0 +1,415 @@
+dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  width: min(490px, 96vw);
+  color: inherit;
+  max-height: 90dvh;
+  overflow: auto;
+  box-shadow: 0 14px 60px #14234333;
+}
+dialog.wide {
+  width: min(670px, 96vw);
+}
+dialog::backdrop {
+  background: #0f203953;
+}
+.dialoginner {
+  padding: 0 24px 22px;
+}
+.dialogtitle {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 6;
+  padding: 18px 0 15px;
+  gap: 8px;
+}
+.dialogtitle h2 {
+  font-size: 21px;
+}
+.dialogtitle button {
+  margin-right: -7px;
+}
+.dialogtitle svg.lucide {
+  width: 20px;
+  height: 20px;
+  color: #4b5a71;
+}
+.dialoginner h3,
+.finding h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+}
+.destinations {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 540;
+  font-size: 13px;
+  min-width: 0;
+}
+.field input,
+.field select {
+  color: var(--ink);
+  padding: 0 9px;
+  border-radius: 8px;
+  height: 41px;
+  border: 1px solid #cbd4df;
+  background: white;
+  font-weight: 440;
+  min-width: 0;
+  width: 100%;
+}
+.place {
+  position: relative;
+}
+.inputicon {
+  position: relative;
+}
+.inputicon svg.lucide {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  color: #596980;
+}
+.inputicon input {
+  padding: 0 38px;
+}
+.swap {
+  position: absolute;
+  right: 10px;
+  top: 65px;
+  width: 32px;
+  border-radius: 50%;
+  background: white;
+  min-height: 32px;
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  width: 100%;
+  z-index: 5;
+  background: white;
+  padding: 5px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 8px 16px #1223401a;
+  border-radius: 9px;
+  max-height: 210px;
+  overflow: auto;
+}
+.suggestions p {
+  padding: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.suggestions button {
+  font-weight: 450;
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 37px;
+}
+.suggestions button[aria-selected="true"] {
+  background: #eff5ff;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.form .note {
+  margin-top: 15px;
+}
+.formactions {
+  margin-top: 20px;
+  gap: 0;
+}
+.formactions .primary {
+  min-height: 42px;
+}
+.formactions .link {
+  font-size: 13px;
+  padding: 0 4px;
+}
+.samplepair,
+.safety,
+.finding {
+  background: var(--wash);
+  border-radius: 10px;
+  padding: 14px;
+}
+.samplepair p,
+.safety,
+.finding p,
+.context,
+.guide p,
+.reasons p,
+.saved p {
+  color: #4e5f75;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.samplepair button {
+  padding: 0;
+  min-height: 28px;
+  font-size: 13px;
+}
+.safety,
+.pending {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+.safety svg.lucide {
+  margin-top: 2px;
+}
+.pending {
+  align-items: center;
+  font-size: 13px;
+}
+.pending svg {
+  animation: spin 1.4s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.notice {
+  font-size: 13px;
+  color: #8f4109;
+  background: #fff4e6;
+  line-height: 1.5;
+  padding: 9px 13px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+dialog .notice {
+  margin: 12px 0 0;
+}
+.tabs {
+  display: flex;
+  gap: 19px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--edge);
+}
+.tabs button {
+  padding: 0;
+  min-height: 39px;
+  white-space: nowrap;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: #56657a;
+}
+.tabs button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.tabs button:hover {
+  background: white;
+  color: var(--ink);
+}
+.context {
+  margin: 13px 0;
+}
+.finding {
+  background: #eff5ff;
+}
+.finding h3 {
+  color: #184ba9;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 12px 0 18px;
+  font-size: 13px;
+}
+td,
+th {
+  font-weight: 480;
+  height: 39px;
+  border-bottom: 1px solid #e9edf3;
+  text-align: right;
+  padding: 4px;
+}
+th:first-child {
+  text-align: left;
+}
+thead th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 480;
+}
+td {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+}
+td .badge,
+td button {
+  font-family: "Geist Variable", sans-serif;
+}
+td button.link,
+th button.link {
+  padding: 0;
+  font-size: 13px;
+  gap: 2px;
+}
+.winning {
+  color: #1052ce;
+  background: #f3f7ff;
+  font-weight: 580;
+}
+.reasons {
+  margin: 0 0 12px 0;
+}
+.reasons strong {
+  margin-right: 5px;
+  color: var(--ink);
+}
+.pickroute {
+  margin-bottom: 12px;
+}
+.pickroute button {
+  background: white;
+  border: 1px solid var(--edge);
+  flex: 1;
+}
+.pickroute .chosen {
+  background: #eef4ff;
+  color: #194db9;
+  border-color: #6c9af4;
+}
+.goto {
+  margin-top: 7px;
+  padding: 0;
+}
+.tablebox {
+  max-width: 100%;
+  overflow: auto;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #3a4d65;
+  font-size: 13px;
+}
+input[type="checkbox"] {
+  accent-color: var(--blue);
+}
+.points tbody tr {
+  cursor: pointer;
+}
+.points tbody tr:hover {
+  background: var(--wash);
+}
+.guide p {
+  margin-bottom: 14px;
+}
+.guide a {
+  color: var(--blue);
+}
+.mobilemenu {
+  display: grid;
+  gap: 4px;
+}
+.mobilemenu button {
+  justify-content: flex-start;
+  min-height: 44px;
+}
+.saved {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.saved button:first-child {
+  display: block;
+  text-align: left;
+  flex: 1;
+  padding: 10px 0;
+}
+.saved button:first-child:hover {
+  background: var(--wash);
+}
+@media (max-width: 800px) {
+  .dialoginner {
+    padding: 0 14px 18px;
+  }
+  .dialogtitle {
+    padding: 10px 0 8px;
+  }
+  .dialogtitle h2 {
+    font-size: 18px;
+  }
+  .tabs {
+    gap: 14px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  td,
+  th,
+  thead th,
+  td button.link,
+  th button.link {
+    font-size: 11.5px;
+    padding: 3px 2px;
+  }
+  .dialoginner table .badge {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+  .delays .badge i {
+    display: none;
+  }
+  .guide p {
+    font-size: 14px;
+  }
+  .dialoginner button {
+    min-height: 40px;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .field input,
+  .field select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .formactions button {
+    font-size: 13px;
+  }
+  .dialoginner .swap {
+    top: 69px;
+  }
+  .points {
+    min-width: 440px;
+  }
+}
+@media (max-width: 500px) {
+  .tabs {
+    gap: 11px;
+  }
+  .tabs button {
+    font-size: 11.5px;
+  }
+  .delays .badge {
+    white-space: normal;
+    text-align: center;
+  }
+  .tablebox table {
+    min-width: 450px;
+  }
+}
